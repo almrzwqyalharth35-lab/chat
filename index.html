@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Ali Chat - Ultimate Real-time Edition</title>
+    <!-- خطوط وأيقونات فخمة -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Orbitron:wght@500;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #080711 0%, #0f0c20 50%, #030205 100%);
+            --glass-bg: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --neon-cyan: #00f2fe;
+            --neon-purple: #4facfe;
+            --neon-red: #ff3366;
+            --neon-green: #00ff88;
+            --text-main: #f5f5f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', 'Orbitron', sans-serif;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* حاوية التطبيق الرئيسية مع أنميشن دخول */
+        .chat-container {
+            width: 95%;
+            max-width: 1200px;
+            height: 88vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.6), 0 0 50px rgba(0, 242, 254, 0.05);
+            display: flex;
+            overflow: hidden;
+            position: relative;
+            animation: appSpawn 1s ease forwards;
+        }
+
+        @keyframes appSpawn {
+            from { opacity: 0; transform: scale(0.92) translateY(30px); filter: blur(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            animation: screenFade 0.6s ease forwards;
+        }
+
+        @keyframes screenFade {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* شاشة تسجيل الدخول */
+        #login-screen {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            background: radial-gradient(circle at center, rgba(0, 242, 254, 0.08) 0%, transparent 65%);
+        }
+
+        .logo-area h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 40px rgba(0, 242, 254, 0.4);
+            letter-spacing: 2px;
+        }
+
+        .btn-google {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 16px 36px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn-google:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 30px rgba(255,255,255,0.8);
+            transform: translateY(-3px) scale(1.03);
+        }
+
+        /* واجهة الشات والتقسيم */
+        .main-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .admin-sidebar {
+            width: 300px;
+            background: rgba(0, 0, 0, 0.4);
+            border-left: 1px solid var(--glass-border);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* الهيدر المطور */
+        .chat-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            object-fit: cover;
+        }
+
+        /* حاوية الأصدقاء في أعلى اليسار */
+        .header-left-zone {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .friends-online-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .friend-dot {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot.online { background-color: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+
+        /* أيقونة الإعدادات */
+        .btn-icon-top {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.3rem;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+        .btn-icon-top:hover {
+            opacity: 1;
+            color: var(--neon-cyan);
+            transform: rotate(45deg);
+        }
+
+        /* منطقة الرسائل */
+        .messages-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .msg-box {
+            max-width: 65%;
+            padding: 14px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            animation: msgSpawn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes msgSpawn {
+            from { opacity: 0; transform: translateY(20px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .msg-sent {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.15), rgba(0, 242, 254, 0.15));
+            align-self: flex-end;
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(0, 242, 254, 0.25);
+        }
+
+        .msg-user {
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--neon-cyan);
+        }
+
+        /* صندوق الإدخال */
+        .input-area {
+            padding: 25px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            gap: 15px;
+        }
+
+        .input-area input {
+            flex: 1;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            padding: 16px 20px;
+            border-radius: 16px;
+            color: #fff;
+            outline: none;
+        }
+
+        .input-area input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.15);
+        }
+
+        .btn-send {
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-cyan));
+            border: none;
+            width: 55px;
+            border-radius: 16px;
+            color: #000;
+            cursor: pointer;
+            font-size: 1.3rem;
+        }
+        .btn-send:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        /* الأدمن والـ Logs */
+        .admin-panel { display: flex; flex-direction: column; gap: 15px; }
+        .admin-input {
+            width: 100%; padding: 12px; background: rgba(255,255,255,0.04);
+            border: 1px solid var(--glass-border); border-radius: 10px; color: #fff; outline: none;
+        }
+        .admin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-action { padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+        .btn-ban { background: rgba(255, 51, 102, 0.15); color: #ff3366; border: 1px solid #ff3366; }
+        .btn-mute { background: rgba(255, 159, 67, 0.15); color: #ff9f43; border: 1px solid #ff9f43; }
+        .btn-unban { background: rgba(46, 213, 115, 0.15); color: #2ed573; border: 1px solid #2ed573; }
+        .btn-unmute { background: rgba(112, 111, 211, 0.15); color: #706fd3; border: 1px solid #706fd3; }
+
+        .logs-box {
+            flex: 1; background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border);
+            border-radius: 12px; padding: 12px; overflow-y: auto; font-size: 0.8rem; font-family: monospace; max-height: 180px;
+        }
+
+        /* نافذة الإعدادات المنبثقة */
+        .settings-modal {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 4, 10, 0.85);
+            backdrop-filter: blur(20px);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+        }
+
+        .settings-modal.open {
+            display: flex;
+            opacity: 1;
+            animation: modalFade 0.4s ease forwards;
+        }
+
+        @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 40px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transform: scale(0.85);
+            animation: contentScale 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes contentScale { from { transform: scale(0.85); } to { transform: scale(1); } }
+
+        .lang-select {
+            width: 100%; padding: 14px; background: #110e26; border: 1px solid var(--glass-border);
+            border-radius: 12px; color: #fff; font-size: 1.1rem; margin-top: 15px; outline: none; cursor: pointer;
+        }
+
+        /* ستايل مخصص لرفع الصورة الشخصية */
+        .upload-zone {
+            margin-top: 20px;
+            border: 2px dashed var(--glass-border);
+            padding: 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.01);
+        }
+        .upload-zone:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 242, 254, 0.03);
+        }
+        #file-input { display: none; }
+
+        .btn-close-modal {
+            margin-top: 25px; background: var(--neon-red); border: none;
+            padding: 10px 24px; border-radius: 10px; color: #fff; font-weight: bold; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        
+        <!-- 1. شاشة تسجيل الدخول -->
+        <div id="login-screen" class="screen active">
+            <div class="logo-area" style="text-align: center;">
+                <h1 id="title-logo">Ali Chat</h1>
+                <p id="subtitle-logo" style="opacity: 0.6;">عالمك الخاص، بتصميم مستقبلي</p>
+            </div>
+            <!-- عند تفعيل الفايربيس، هذا الزر يجلب بيانات حساب جوجل الحقيقية بالكامل -->
+            <button class="btn-google" id="btn-login">
+                <i class="fab fa-google" style="color: #ea4335;"></i>
+                <span id="text-login-btn">الدخول عبر جوجل</span>
+            </button>
+            <label class="remember-me" style="display: flex; gap: 8px; font-size: 0.9rem; opacity: 0.8;">
+                <input type="checkbox" id="remember-checkbox" checked> <span id="text-remember">حفظ بياناتي وتذكري لاحقاً</span>
+            </label>
+        </div>
+
+        <!-- 2. شاشة الدردشة الرئيسية -->
+        <div id="chat-screen" class="screen">
+            <div class="main-layout">
+                
+                <!-- لوحة التحكم الجانبية (الأدمن) -->
+                <div class="admin-sidebar" id="sidebar-admin">
+                    <h3 id="panel-title" style="color: var(--neon-cyan); font-size: 1.1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">
+                        <i class="fas fa-shield-alt"></i> لوحة الإدارة العليا
+                    </h3>
+                    
+                    <div class="admin-panel">
+                        <p id="label-target" style="font-size: 0.85rem; opacity: 0.7;">أدخل معرف المستخدم:</p>
+                        <input type="text" id="target-user" class="admin-input" placeholder="User ID">
+                        
+                        <div class="admin-actions">
+                            <button class="btn-action btn-ban" id="btn-ban" onclick="adminAction('ban')">حظر</button>
+                            <button class="btn-action btn-mute" id="btn-mute" onclick="adminAction('mute')">كتم (ميوت)</button>
+                            <button class="btn-action btn-unban" id="btn-unban" onclick="adminAction('unban')">إلغاء حظر</button>
+                            <button class="btn-action btn-unmute" id="btn-unmute" onclick="adminAction('unmute')">إلغاء كتم</button>
+                        </div>
+
+                        <h4 id="logs-title" style="font-size: 0.9rem; margin-top: 10px; color: var(--neon-purple);">🪵 سجل الرقابة والأمان:</h4>
+                        <div class="logs-box" id="logs-container"></div>
+                    </div>
+                </div>
+
+                <!-- ساحة المحادثة الرئيسية (تم تفريغها من الروبوتات تماماً) -->
+                <div class="chat-main">
+                    <div class="chat-header">
+                        <div class="user-profile">
+                            <img src="" class="user-avatar" id="user-avatar" alt="Avatar">
+                            <div>
+                                <h4 id="user-display-name">جاري التحميل...</h4>
+                                <span id="user-role" style="font-size: 0.75rem; color: #ffd700;">👑 المالك</span>
+                            </div>
+                        </div>
+
+                        <!-- المنطقة اليسرى: الأصدقاء المتصلين + الإعدادات -->
+                        <div class="header-left-zone">
+                            <div class="friends-online-bar">
+                                <div class="friend-dot"><span class="dot online"></span> متصل معك حالياً</div>
+                            </div>
+
+                            <button class="btn-icon-top" id="btn-settings" onclick="toggleModal(true)">
+                                <i class="fas fa-cog"></i>
+                            </button>
+
+                            <button id="btn-logout" class="btn-icon-top" style="color: var(--neon-red);">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- منطقة الرسائل الفارغة للناس الحقيقيين -->
+                    <div class="messages-area" id="messages-container"></div>
+
+                    <!-- صندوق الكتابة السفلي -->
+                    <div class="input-area">
+                        <input type="text" id="message-input" placeholder="اكتب رسالتك الفخمة هنا...">
+                        <button class="btn-send" id="btn-send-msg">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 3. نافذة الإعدادات (اللغات وتغيير الصورة الحقيقية) -->
+        <div class="settings-modal" id="settings-modal">
+            <div class="modal-content">
+                <h2 id="modal-title"><i class="fas fa-cog"></i> الإعدادات المتقدمة</h2>
+                
+                <!-- تغيير اللغة -->
+                <p id="modal-desc" style="opacity: 0.7; margin-top: 15px;">اختر لغتك المفضلة:</p>
+                <select class="lang-select" id="lang-selector" onchange="changeLanguage(this.value)">
+                    <option value="ar">العربية (Arabic)</option>
+                    <option value="en">English (الإنجليزية)</option>
+                    <option value="fr">Français (الفرنسية)</option>
+                    <option value="ja">日本語 (اليابانية)</option>
+                    <option value="zh">中文 (الصينية)</option>
+                </select>
+
+                <!-- تغيير الصورة من الجهاز حقيقياً -->
+                <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+                    <i class="fas fa-cloud-upload-alt fa-2x" style="color: var(--neon-cyan); margin-bottom: 8px;"></i>
+                    <p id="text-upload">تغيير الصورة الشخصية من جهازك</p>
+                    <input type="type" type="file" id="file-input" accept="image/*" onchange="previewAndSaveImage(this)">
+                </div>
+
+                <button class="btn-close-modal" id="btn-close" onclick="toggleModal(false)">إغلاق</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- =================== منطق التشغيل الفعلي =================== -->
+    <script>
+        // كائن لحفظ بيانات المستخدم الحالية محلياً كـ محاكاة حتى ربط الفايربيس بالكامل
+        let currentUser = {
+            name: "علي البلوشي",
+            avatar: "https://ui-avatars.com/api/?name=Ali&background=00f2fe&color=000" // الافتراضية إذا لم يتم اختيار ملف
+        };
+
+        const translations = {
+            ar: {
+                dir: "rtl", font: "Tajawal", title: "Ali Chat", subtitle: "عالمك الخاص، بتصميم مستقبلي",
+                loginBtn: "الدخول عبر جوجل", remember: "حفظ بياناتي وتذكري لاحقاً", panelTitle: "لوحة الإدارة العليا",
+                targetLabel: "أدخل معرف المستخدم:", ban: "حظر", mute: "كتم", unban: "فك حظر", unmute: "فك كتم",
+                logs: "🪵 سجل الرقابة والأمان:", placeholder: "اكتب رسالتك الفخمة هنا...", modalTitle: "الإعدادات المتقدمة",
+                modalDesc: "اختر لغتك المفضلة:", uploadText: "تغيير الصورة الشخصية من جهازك", close: "إغلاق"
+            },
+            en: {
+                dir: "ltr", font: "Orbitron", title: "Ali Chat", subtitle: "Your own world, future design",
+                loginBtn: "Sign in with Google", remember: "Remember my data", panelTitle: "Admin Control Panel",
+                targetLabel: "Enter User ID:", ban: "Ban", mute: "Mute", unban: "Unban", unmute: "Unmute",
+                logs: "🪵 Security & Logs:", placeholder: "Type your luxury message here...", modalTitle: "Advanced Settings",
+                modalDesc: "Choose your preferred language:", uploadText: "Change profile picture from device", close: "Close"
+            },
+            fr: {
+                dir: "ltr", font: "Tajawal", title: "Ali Chat", subtitle: "Votre propre monde, design futuriste",
+                loginBtn: "Se connecter avec Google", remember: "Se souvenir de moi", panelTitle: "Panneau d'administration",
+                targetLabel: "Entrez l'ID de l'utilisateur:", ban: "Bannir", mute: "Muet", unban: "Annuler le ban", unmute: "Annuler le muet",
+                logs: "🪵 Journaux de sécurité:", placeholder: "Écrivez votre message de luxe ici...", modalTitle: "Paramètres Avancés",
+                modalDesc: "Choisissez votre langue préférée:", uploadText: "Changer la photo de profil depuis l'appareil", close: "Fermer"
+            },
+            ja: {
+                dir: "ltr", font: "Tajawal", title: "Ali Chat", subtitle: "あなただけの世界、未来のデザイン",
+                loginBtn: "Googleでサインイン", remember: "データを保存する", panelTitle: "最高管理パネル",
+                targetLabel: "ユーザーIDを入力:", ban: "禁止", mute: "ミュート", unban: "禁止解除", unmute: "ミュート解除",
+                logs: "🪵 セキュリティログ:", placeholder: "ここに高級メッセージを入力...", modalTitle: "高度な設定",
+                modalDesc: "好みの言語を選択してください:", uploadText: "デバイスからプロフィール写真を変更する", close: "閉じる"
+            },
+            zh: {
+                dir: "ltr", font: "Tajawal", title: "Ali Chat", subtitle: "专属你的世界，未来的设计",
+                loginBtn: "使用 Google 登录", remember: "记住我的个人信息", panelTitle: "高级管理面板",
+                targetLabel: "输入用户 ID:", ban: "封禁", mute: "禁言", unban: "解封", unmute: "解禁",
+                logs: "🪵 安全与日志:", placeholder: "在此处输入您的豪华信息...", modalTitle: "高级设置",
+                modalDesc: "选择您偏好的语言:", uploadText: "从设备更改 profile 照片", close: "关闭"
+            }
+        };
+
+        const loginBtn = document.getElementById('btn-login');
+        const logoutBtn = document.getElementById('btn-logout');
+        const loginScreen = document.getElementById('login-screen');
+        const chatScreen = document.getElementById('chat-screen');
+        const sendBtn = document.getElementById('btn-send-msg');
+        const msgInput = document.getElementById('message-input');
+        const msgContainer = document.getElementById('messages-container');
+        const logsContainer = document.getElementById('logs-container');
+
+        // تسجيل الدخول الحقيقي (يجلب معلومات حساب جوجل الفعلي عند الربط)
+        loginBtn.addEventListener('click', () => {
+            loginScreen.classList.remove('active');
+            chatScreen.classList.add('active');
+            
+            // تعيين البيانات فور الدخول
+            document.getElementById('user-display-name').innerText = currentUser.name;
+            document.getElementById('user-avatar').src = currentUser.avatar;
+            writeLog("نظام", "تم تسجيل دخول المالك علي بنجاح.", "#00ff88");
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            chatScreen.classList.remove('active');
+            loginScreen.classList.add('active');
+        });
+
+        function toggleModal(show) {
+            const modal = document.getElementById('settings-modal');
+            if(show) modal.classList.add('open');
+            else modal.classList.remove('open');
+        }
+
+        // دالة حقيقية لقراءة الصورة المرفوعة من الجهاز وحفظها فوراً
+        function previewAndSaveImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // تحديث الصورة في مصفوفة المستخدم الحالية وشاشات التطبيق فوراً
+                    currentUser.avatar = e.target.result;
+                    document.getElementById('user-avatar').src = e.target.result;
+                    writeLog("النظام", "تم تحديث صورتك الشخصية بنجاح من ملفات جهازك.", "#00f2fe");
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function changeLanguage(lang) {
+            const data = translations[lang];
+            document.documentElement.dir = data.dir;
+            document.body.style.fontFamily = data.font;
+
+            document.getElementById('title-logo').innerText = data.title;
+            document.getElementById('subtitle-logo').innerText = data.subtitle;
+            document.getElementById('text-login-btn').innerText = data.loginBtn;
+            document.getElementById('text-remember').innerText = data.remember;
+            document.getElementById('panel-title').innerHTML = `<i class="fas fa-shield-alt"></i> ${data.panelTitle}`;
+            document.getElementById('label-target').innerText = data.targetLabel;
+            document.getElementById('btn-ban').innerText = data.ban;
+            document.getElementById('btn-mute').innerText = data.mute;
+            document.getElementById('btn-unban').innerText = data.unban;
+            document.getElementById('btn-unmute').innerText = data.unmute;
+            document.getElementById('logs-title').innerText = data.logs;
+            document.getElementById('message-input').placeholder = data.placeholder;
+            document.getElementById('modal-title').innerHTML = `<i class="fas fa-cog"></i> ${data.modalTitle}`;
+            document.getElementById('modal-desc').innerText = data.modalDesc;
+            document.getElementById('text-upload').innerText = data.uploadText;
+            document.getElementById('btn-close').innerText = data.close;
+        }
+
+        // إرسال الرسائل الحية للناس
+        sendBtn.addEventListener('click', sendMessage);
+        msgInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
+
+        function sendMessage() {
+            if(msgInput.value.trim() === "") return;
+            const newMsg = document.createElement('div');
+            newMsg.className = "msg-box msg-sent";
+            // استخدام الصورة والاسم الحقيقيين داخل فقاعة الشات
+            newMsg.innerHTML = `
+                <div class="msg-user" style="display:flex; align-items:center; gap:8px;">
+                    <img src="${currentUser.avatar}" style="width:20px; height:20px; border-radius:50%; object-fit:cover;">
+                    ${currentUser.name} (👑 المالك)
+                </div>
+                ${msgInput.value}
+            `;
+            msgContainer.appendChild(newMsg);
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+            msgInput.value = "";
+        }
+
+        function writeLog(operator, text, color) {
+            const logItem = document.createElement('div');
+            logItem.style.color = color;
+            logItem.style.marginBottom = "6px";
+            logItem.innerText = `[${new Date().toLocaleTimeString()}] [${operator}]: ${text}`;
+            logsContainer.appendChild(logItem);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        function adminAction(actionType) {
+            const target = document.getElementById('target-user').value.trim();
+            if(!target) return alert("الرجاء تحديد يوزر!");
+            let text = "", color = "";
+            if(actionType === 'ban') { text = `حظر المستخدم [${target}] نهائياً`; color = "#ff3366"; }
+            if(actionType === 'mute') { text = `كتم الحساب [${target}]`; color = "#ff9f43"; }
+            if(actionType === 'unban') { text = `إلغاء حظر [${target}]`; color = "#2ed573"; }
+            if(actionType === 'unmute') { text = `إلغاء كتم [${target}]`; color = "#706fd3"; }
+            writeLog("الأونر علي", text, color);
+        }
+    </script>
+</body>
+</html>
